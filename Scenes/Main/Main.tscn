@@ -1,0 +1,92 @@
+[gd_scene load_steps=5 format=3 uid="uid://cwx6lno0118g4"]
+
+[ext_resource type="PackedScene" uid="uid://cbynch4mmqn0m" path="res://Scenes/GameOfLife/GameOfLife.tscn" id="1_p8rbg"]
+[ext_resource type="Script" uid="uid://bnwqnlmicn8nt" path="res://Scenes/Main/main.gd" id="1_qtv3y"]
+[ext_resource type="PackedScene" uid="uid://bdhavfo2srew3" path="res://Scenes/Selector/Selector.tscn" id="3_cmk6n"]
+[ext_resource type="PackedScene" uid="uid://diu4w04lusvs0" path="res://Scenes/GhostTemplate/GhostTemplate.tscn" id="4_i3fi7"]
+
+[node name="Main" type="Node2D" node_paths=PackedStringArray("game_of_life", "selector", "start_stop_btn", "clear_btn", "step_btn", "add_template", "ghost_template", "template_container")]
+script = ExtResource("1_qtv3y")
+game_of_life = NodePath("GameOfLife")
+selector = NodePath("Selector")
+start_stop_btn = NodePath("Menu/MarginContainer/VBoxContainer/StartStopButton")
+clear_btn = NodePath("Menu/MarginContainer/VBoxContainer/ClearButton")
+step_btn = NodePath("Menu/MarginContainer/VBoxContainer/StepButton")
+add_template = NodePath("Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/AddTemplateButton")
+ghost_template = NodePath("GhostTemplate")
+template_container = NodePath("Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VerticalTemplateContainer")
+
+[node name="GameOfLife" parent="." instance=ExtResource("1_p8rbg")]
+position = Vector2(9, 9)
+grid_size = 30
+
+[node name="Selector" parent="." instance=ExtResource("3_cmk6n")]
+position = Vector2(9, 9)
+
+[node name="GhostTemplate" parent="." instance=ExtResource("4_i3fi7")]
+
+[node name="Menu" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 360.0
+offset_right = 513.0
+offset_bottom = 450.0
+
+[node name="MarginContainer" type="MarginContainer" parent="Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Menu/MarginContainer"]
+layout_mode = 2
+
+[node name="StartStopButton" type="Button" parent="Menu/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Start"
+
+[node name="StepButton" type="Button" parent="Menu/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Step"
+
+[node name="ClearButton" type="Button" parent="Menu/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Clear
+"
+
+[node name="PanelContainer" type="PanelContainer" parent="Menu/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="Menu/MarginContainer/VBoxContainer/PanelContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer"]
+layout_mode = 2
+
+[node name="AddTemplateButton" type="Button" parent="Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "New template"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="VerticalTemplateContainer" type="VBoxContainer" parent="Menu/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

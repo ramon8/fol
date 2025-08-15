@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3 uid="uid://dp0irwuxujhui"]
+
+[ext_resource type="Script" uid="uid://biu10s8txlofl" path="res://Scenes/Main/TemplateCard/template_card.gd" id="1_3pky4"]
+
+[node name="TemplateCard" type="Control" node_paths=PackedStringArray("label", "delete_btn", "use_btn")]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_3pky4")
+label = NodePath("VBoxContainer/RichTextLabel")
+delete_btn = NodePath("VBoxContainer/HBoxContainer/DeleteButton")
+use_btn = NodePath("VBoxContainer/HBoxContainer/Use")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="VBoxContainer"]
+custom_minimum_size = Vector2(50, 25)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Template name"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Use" type="Button" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Use"
+
+[node name="DeleteButton" type="Button" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Delete"
