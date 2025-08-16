@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://cwx6lno0118g4"]
+[gd_scene load_steps=8 format=3 uid="uid://cwx6lno0118g4"]
 
 [ext_resource type="Script" uid="uid://bnwqnlmicn8nt" path="res://Scenes/Main/main.gd" id="1_qtv3y"]
 [ext_resource type="Shader" uid="uid://ybmpgufaffi0" path="res://Scenes/Main/GameOfLife.gdshader" id="2_qtv3y"]
+[ext_resource type="Script" uid="uid://bkjv2wqjo8tcj" path="res://Scenes/Main/fps.gd" id="3_cmk6n"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_qtv3y"]
 viewport_path = NodePath("SubViewportA")
@@ -14,6 +15,8 @@ shader_parameter/brush_uv = Vector2(-1, -1)
 shader_parameter/brush_down = false
 shader_parameter/erase = false
 shader_parameter/grid = 500
+shader_parameter/randomize = false
+shader_parameter/rand_seed = 0.0
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_cmk6n"]
 viewport_path = NodePath("SubViewportB")
@@ -26,15 +29,21 @@ shader_parameter/brush_uv = Vector2(-1, -1)
 shader_parameter/brush_down = false
 shader_parameter/erase = false
 shader_parameter/grid = 500
+shader_parameter/randomize = false
+shader_parameter/rand_seed = 0.0
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("vp_a", "vp_b", "rect_a", "rect_b", "display")]
 script = ExtResource("1_qtv3y")
-gens_per_second = 1.0
+gens_per_second = 60.0
 vp_a = NodePath("SubViewportA")
 vp_b = NodePath("SubViewportB")
 rect_a = NodePath("SubViewportA/ColorRectA")
 rect_b = NodePath("SubViewportB/ColorRectB")
 display = NodePath("TextureRect")
+grid_size = 5000
+zoom_min = 0.01
+zoom_max = 10.0
+zoom_step = 1.0
 
 [node name="SubViewportA" type="SubViewport" parent="."]
 render_target_clear_mode = 1
@@ -65,3 +74,8 @@ texture_filter = 1
 offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_cmk6n")
+
+[node name="FPS" type="Label" parent="."]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("3_cmk6n")

@@ -21,9 +21,7 @@ Globals="*res://Globals/globals.gd"
 
 [display]
 
-window/size/viewport_width=500
-window/size/viewport_height=500
-window/size/window_width_override=500
-window/size/window_height_override=500
+window/size/viewport_width=1024
+window/size/viewport_height=720
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
