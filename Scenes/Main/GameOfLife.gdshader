@@ -7,8 +7,14 @@ uniform vec2 brush_uv = vec2(-1.0);    // UV del ratón [0..1] o (-1,-1) si fuer
 uniform bool brush_down = false;       // ¿ratón pulsado?
 uniform bool erase = false;            // false=pintar (vivo), true=borrar (muerto)
 uniform int grid = 500;                // tamaño del tablero (500)
+uniform int brush_side = 1;            // lado del pincel en celdas (1 => 1x1)
 uniform bool randomize = false;
 uniform float rand_seed = 0.0;
+uniform bool step = false;
+// Forma arbitraria (matriz 0/1) para estampar como pincel
+uniform sampler2D shape_tex;           // textura con la forma (R=0/1)
+uniform ivec2 shape_size = ivec2(0);   // tamaño en celdas (ancho, alto)
+uniform bool shape_use = false;        // si true, usa shape en lugar de brush_side cuadrado
 
 float sample_cell(vec2 uv) {
     float g = float(grid);
@@ -34,7 +40,7 @@ void fragment() {
 
         float out_state = s;
 
-        if (!paused) {
+        if (!paused || step) {
             // cuenta vecinas (con wrapping)
             float n = 0.0;
             for (int j = -1; j <= 1; j++) {
@@ -53,11 +59,32 @@ void fragment() {
             }
         }
 
-        // pincel (añadir/quitar célula exactamente en la celda del ratón)
+        // pincel / forma (estampa matriz 0/1 si shape_use=true; si no, usa bloque cuadrado)
         if (brush_down && brush_uv.x >= 0.0) {
             vec2 bcell = floor(brush_uv * g);
-            if (all(equal(bcell, cell))) {
-                out_state = erase ? 0.0 : 1.0;
+            if (shape_use && shape_size.x > 0 && shape_size.y > 0) {
+                // límites de la forma
+                float bx0 = bcell.x;
+                float by0 = bcell.y;
+                float bx1 = bx0 + float(shape_size.x);
+                float by1 = by0 + float(shape_size.y);
+                if (cell.x >= bx0 && cell.x < bx1 && cell.y >= by0 && cell.y < by1) {
+                    vec2 local = cell - vec2(bx0, by0); // [0 .. shape_size)
+                    vec2 suv = (floor(local) + 0.5) / vec2(float(max(1, shape_size.x)), float(max(1, shape_size.y)));
+                    float sv = step(0.5, texture(shape_tex, suv).r);
+                    if (sv > 0.5) {
+                        out_state = erase ? 0.0 : 1.0; // solo afecta donde la forma tiene 1
+                    }
+                }
+            } else {
+                // bloque cuadrado brush_side x brush_side
+                float bx0 = bcell.x;
+                float by0 = bcell.y;
+                float bx1 = bx0 + float(brush_side);
+                float by1 = by0 + float(brush_side);
+                if (cell.x >= bx0 && cell.x < bx1 && cell.y >= by0 && cell.y < by1) {
+                    out_state = erase ? 0.0 : 1.0;
+                }
             }
         }
         COLOR = vec4(out_state, out_state, out_state, 1.0);

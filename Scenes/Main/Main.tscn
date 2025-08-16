@@ -15,8 +15,12 @@ shader_parameter/brush_uv = Vector2(-1, -1)
 shader_parameter/brush_down = false
 shader_parameter/erase = false
 shader_parameter/grid = 500
+shader_parameter/brush_side = 1
 shader_parameter/randomize = false
 shader_parameter/rand_seed = 0.0
+shader_parameter/step = false
+shader_parameter/shape_size = Vector2i(0, 0)
+shader_parameter/shape_use = false
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_cmk6n"]
 viewport_path = NodePath("SubViewportB")
@@ -29,8 +33,12 @@ shader_parameter/brush_uv = Vector2(-1, -1)
 shader_parameter/brush_down = false
 shader_parameter/erase = false
 shader_parameter/grid = 500
+shader_parameter/brush_side = 1
 shader_parameter/randomize = false
 shader_parameter/rand_seed = 0.0
+shader_parameter/step = false
+shader_parameter/shape_size = Vector2i(0, 0)
+shader_parameter/shape_use = false
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("vp_a", "vp_b", "rect_a", "rect_b", "display")]
 script = ExtResource("1_qtv3y")

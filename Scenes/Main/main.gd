@@ -9,6 +9,15 @@ extends Node2D
 
 var current_is_a := true # cuál es el "estado actual" que se muestra
 var running := false # start/stop
+var step := false # step
+
+# --- Shape stamp support ---
+var _shape_enabled: bool = false
+var _shape_size: Vector2i = Vector2i.ZERO
+var _shape_tex: Texture2D
+var _force_stamp: bool = false
+var _force_uv: Vector2 = Vector2(-1, -1)
+var _force_erase: bool = false
 
 # --- Zoom config ---
 @export var grid_size: int = 1000
@@ -73,9 +82,17 @@ func _process(dt):
 	var uv = _mouse_uv_on_display()
 	var left = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var right = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-	mat.set_shader_parameter("brush_uv", uv)
-	mat.set_shader_parameter("brush_down", left or right)
-	mat.set_shader_parameter("erase", right)
+	# Allow one-off forced stamps (e.g., via hotkey) overriding mouse for this frame
+	var use_uv: Vector2 = _force_uv if _force_stamp else uv
+	var use_down: bool = (left or right) or _force_stamp
+	var use_erase: bool = _force_erase if _force_stamp else right
+	mat.set_shader_parameter("brush_uv", use_uv)
+	mat.set_shader_parameter("brush_down", use_down)
+	mat.set_shader_parameter("erase", use_erase)
+	mat.set_shader_parameter("brush_side", 50)
+
+	# Ensure shape uniforms are kept in sync (no-op if none set)
+	# We mirror to both materials elsewhere when loading a shape.
 
 	# --- speed control ---
 	var step_now := false
@@ -88,6 +105,7 @@ func _process(dt):
 	else:
 		_acc = 0.0
 
+	step_now = step_now || step
 	# Only advance on tick; otherwise shader copies state (frozen but editable)
 	mat.set_shader_parameter("paused", !step_now)
 	# ---------------------
@@ -97,6 +115,8 @@ func _process(dt):
 	(src_rect.material as ShaderMaterial).set_shader_parameter("paused", true) # always frozen
 	current_is_a = !current_is_a
 	display.texture = dst_vp.get_texture()
+	step = false
+	_force_stamp = false # consume one-off stamp
 
 
 func _unhandled_input(event):
@@ -105,6 +125,16 @@ func _unhandled_input(event):
 			running = !running # Start/Stop con Space
 		elif event.keycode == KEY_R:
 			_randomize_board()
+		elif event.keycode == KEY_S:
+			step = true
+		elif event.keycode == KEY_P:
+			# Demo: place a glider shape under the mouse once when pressing P
+			var uv := _mouse_uv_on_display()
+			if uv.x >= 0.0:
+				_use_demo_glider(uv)
+		elif event.keycode == KEY_O:
+			# Clear custom shape usage
+			clear_shape()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_zoom += zoom_step
@@ -146,3 +176,61 @@ func _randomize_board():
 
 	for mat in [mat_a, mat_b]:
 		mat.set_shader_parameter("randomize", false)
+
+
+# --- Public API: set any shape from a 0/1 matrix ---
+func set_shape_from_matrix(matrix: Array) -> void:
+	# matrix is expected as Array of Arrays; values truthy=>alive(1), falsy=>dead(0)
+	if matrix.is_empty():
+		clear_shape()
+		return
+	var h: int = matrix.size()
+	var w: int = 0
+	for row in matrix:
+		if row is Array and row.size() > w:
+			w = row.size()
+	if w <= 0 or h <= 0:
+		clear_shape()
+		return
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var row: Array = matrix[y] if y < matrix.size() else []
+		for x in range(w):
+			var v := 0
+			if x < row.size():
+				v = int(row[x])
+			var col := Color(1,1,1,1) if v != 0 else Color(0,0,0,1)
+			img.set_pixel(x, y, col)
+	var tex := ImageTexture.create_from_image(img)
+	_shape_tex = tex
+	_shape_size = Vector2i(w, h)
+	_shape_enabled = true
+	_apply_shape_uniforms()
+
+func clear_shape():
+	_shape_enabled = false
+	_shape_size = Vector2i.ZERO
+	_apply_shape_uniforms()
+
+func _apply_shape_uniforms():
+	var mats: Array = [rect_a.material, rect_b.material]
+	for m in mats:
+		var sm := m as ShaderMaterial
+		if sm == null:
+			continue
+		sm.set_shader_parameter("shape_use", _shape_enabled)
+		sm.set_shader_parameter("shape_size", _shape_size)
+		if _shape_tex != null:
+			sm.set_shader_parameter("shape_tex", _shape_tex)
+
+# Helper: demo shape and one-off stamp at UV
+func _use_demo_glider(uv: Vector2):
+	var glider := [
+		[0,1,0],
+		[0,0,1],
+		[1,1,1],
+	]
+	set_shape_from_matrix(glider)
+	_force_uv = uv
+	_force_erase = false
+	_force_stamp = true
