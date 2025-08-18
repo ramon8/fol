@@ -1,0 +1,46 @@
+[gd_scene load_steps=2 format=3 uid="uid://6xgj7i36va2n"]
+
+[ext_resource type="Script" uid="uid://b2013ccoxsdjj" path="res://Scenes/Ui/ui_controller.gd" id="1_fyqef"]
+
+[node name="UI" type="CanvasLayer" node_paths=PackedStringArray("patterns_vbox")]
+script = ExtResource("1_fyqef")
+patterns_vbox = NodePath("RightMenu/VBox/PatternsScroll/PatternsVBox")
+
+[node name="RightMenu" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 300.0
+
+[node name="VBox" type="VBoxContainer" parent="RightMenu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AddPatternButton" type="Button" parent="RightMenu/VBox"]
+layout_mode = 2
+text = "Add new pattern"
+
+[node name="SaveButton" type="Button" parent="RightMenu/VBox"]
+visible = false
+layout_mode = 2
+text = "Save"
+
+[node name="CancelButton" type="Button" parent="RightMenu/VBox"]
+visible = false
+layout_mode = 2
+text = "Cancel"
+
+[node name="PatternsLabel" type="Label" parent="RightMenu/VBox"]
+layout_mode = 2
+text = "Patterns"
+
+[node name="PatternsScroll" type="ScrollContainer" parent="RightMenu/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PatternsVBox" type="VBoxContainer" parent="RightMenu/VBox/PatternsScroll"]
+layout_mode = 2
+theme_override_constants/separation = 6

@@ -1,0 +1,79 @@
+[gd_scene load_steps=8 format=3 uid="uid://dw8ni7h2i0gu4"]
+
+[ext_resource type="Script" uid="uid://bfnxu8gsilsh2" path="res://Scenes/GameOfLife/game_of_life.gd" id="1_8xffu"]
+[ext_resource type="Shader" uid="uid://ybmpgufaffi0" path="res://Scenes/GameOfLife/GameOfLife.gdshader" id="1_dll1w"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_rlvf4"]
+viewport_path = NodePath("SubViewportB")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8xffu"]
+shader = ExtResource("1_dll1w")
+shader_parameter/state_tex = SubResource("ViewportTexture_rlvf4")
+shader_parameter/paused = true
+shader_parameter/brush_uv = Vector2(-1, -1)
+shader_parameter/brush_down = false
+shader_parameter/erase = false
+shader_parameter/grid = 100
+shader_parameter/brush_side = 1
+shader_parameter/randomize = false
+shader_parameter/rand_seed = 0.0
+shader_parameter/clear_all = false
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_ki3x8"]
+viewport_path = NodePath("SubViewportA")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rlvf4"]
+shader = ExtResource("1_dll1w")
+shader_parameter/state_tex = SubResource("ViewportTexture_ki3x8")
+shader_parameter/paused = true
+shader_parameter/brush_uv = Vector2(-1, -1)
+shader_parameter/brush_down = false
+shader_parameter/erase = false
+shader_parameter/grid = 100
+shader_parameter/brush_side = 1
+shader_parameter/randomize = false
+shader_parameter/rand_seed = 0.0
+shader_parameter/clear_all = false
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_8xffu"]
+viewport_path = NodePath("SubViewportB")
+
+[node name="GameOfLife" type="Node2D" node_paths=PackedStringArray("vp_a", "vp_b", "rect_a", "rect_b", "display")]
+script = ExtResource("1_8xffu")
+vp_a = NodePath("SubViewportA")
+vp_b = NodePath("SubViewportB")
+rect_a = NodePath("SubViewportA/ColorRectA")
+rect_b = NodePath("SubViewportB/ColorRectB")
+display = NodePath("TextureRect")
+
+[node name="SubViewportA" type="SubViewport" parent="."]
+size = Vector2i(1000, 1000)
+render_target_clear_mode = 1
+render_target_update_mode = 4
+
+[node name="ColorRectA" type="ColorRect" parent="SubViewportA"]
+material = SubResource("ShaderMaterial_8xffu")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewportB" type="SubViewport" parent="."]
+size = Vector2i(1000, 1000)
+render_target_clear_mode = 1
+render_target_update_mode = 4
+
+[node name="ColorRectB" type="ColorRect" parent="SubViewportB"]
+material = SubResource("ShaderMaterial_rlvf4")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="."]
+texture_filter = 1
+offset_right = 1000.0
+offset_bottom = 1000.0
+texture = SubResource("ViewportTexture_8xffu")

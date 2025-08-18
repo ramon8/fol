@@ -8,13 +8,13 @@ uniform bool brush_down = false;       // ¿ratón pulsado?
 uniform bool erase = false;            // false=pintar (vivo), true=borrar (muerto)
 uniform int grid = 500;                // tamaño del tablero (500)
 uniform int brush_side = 1;            // lado del pincel en celdas (1 => 1x1)
+uniform sampler2D brush_shape_tex;     // optional brush shape texture (1 = paint)
+uniform bool has_brush_shape = false;
+uniform int brush_shape_w = 0;
+uniform int brush_shape_h = 0;
 uniform bool randomize = false;
 uniform float rand_seed = 0.0;
-uniform bool step = false;
-// Forma arbitraria (matriz 0/1) para estampar como pincel
-uniform sampler2D shape_tex;           // textura con la forma (R=0/1)
-uniform ivec2 shape_size = ivec2(0);   // tamaño en celdas (ancho, alto)
-uniform bool shape_use = false;        // si true, usa shape en lugar de brush_side cuadrado
+uniform bool clear_all = false;        // si true, limpia todas las celdas a 0
 
 float sample_cell(vec2 uv) {
     float g = float(grid);
@@ -25,7 +25,9 @@ float sample_cell(vec2 uv) {
 }
 
 void fragment() {
-	if (randomize) {
+    if (clear_all) {
+        COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+    } else if (randomize) {
 	    // hash-based pseudo-random generator
 	    vec2 pos = floor(UV * float(grid));
 	    float rnd = fract(sin(dot(pos, vec2(12.9898, 78.233)) + rand_seed) * 43758.5453);
@@ -40,7 +42,7 @@ void fragment() {
 
         float out_state = s;
 
-        if (!paused || step) {
+        if (!paused) {
             // cuenta vecinas (con wrapping)
             float n = 0.0;
             for (int j = -1; j <= 1; j++) {
@@ -59,27 +61,32 @@ void fragment() {
             }
         }
 
-        // pincel / forma (estampa matriz 0/1 si shape_use=true; si no, usa bloque cuadrado)
+        // pincel: either a square brush or an explicit shape texture
         if (brush_down && brush_uv.x >= 0.0) {
-            vec2 bcell = floor(brush_uv * g);
-            if (shape_use && shape_size.x > 0 && shape_size.y > 0) {
-                // límites de la forma
-                float bx0 = bcell.x;
-                float by0 = bcell.y;
-                float bx1 = bx0 + float(shape_size.x);
-                float by1 = by0 + float(shape_size.y);
+            // centra el pincel alrededor de la celda bajo el ratón
+            vec2 bcenter = floor(brush_uv * g);
+            if (has_brush_shape && brush_shape_w > 0 && brush_shape_h > 0) {
+                float halfs_x = floor(float(brush_shape_w) * 0.5);
+                float halfs_y = floor(float(brush_shape_h) * 0.5);
+                float bx0 = bcenter.x - halfs_x;
+                float by0 = bcenter.y - halfs_y;
+                float bx1 = bx0 + float(brush_shape_w);
+                float by1 = by0 + float(brush_shape_h);
                 if (cell.x >= bx0 && cell.x < bx1 && cell.y >= by0 && cell.y < by1) {
-                    vec2 local = cell - vec2(bx0, by0); // [0 .. shape_size)
-                    vec2 suv = (floor(local) + 0.5) / vec2(float(max(1, shape_size.x)), float(max(1, shape_size.y)));
-                    float sv = step(0.5, texture(shape_tex, suv).r);
-                    if (sv > 0.5) {
-                        out_state = erase ? 0.0 : 1.0; // solo afecta donde la forma tiene 1
+                    // compute relative position inside shape
+                    vec2 rel = vec2(cell.x - bx0, cell.y - by0);
+                    // sample shape texture at its texel center
+                    vec2 shape_uv = (rel + 0.5) / vec2(float(brush_shape_w), float(brush_shape_h));
+                    float sample = texture(brush_shape_tex, shape_uv).r;
+                    if (sample > 0.5) {
+                        out_state = erase ? 0.0 : 1.0;
                     }
                 }
             } else {
+                float halfs = floor(float(brush_side) * 0.5);
                 // bloque cuadrado brush_side x brush_side
-                float bx0 = bcell.x;
-                float by0 = bcell.y;
+                float bx0 = bcenter.x - halfs;
+                float by0 = bcenter.y - halfs;
                 float bx1 = bx0 + float(brush_side);
                 float by1 = by0 + float(brush_side);
                 if (cell.x >= bx0 && cell.x < bx1 && cell.y >= by0 && cell.y < by1) {

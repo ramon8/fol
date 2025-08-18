@@ -1,87 +1,35 @@
-[gd_scene load_steps=8 format=3 uid="uid://cwx6lno0118g4"]
+[gd_scene load_steps=7 format=3 uid="uid://cwx6lno0118g4"]
 
-[ext_resource type="Script" uid="uid://bnwqnlmicn8nt" path="res://Scenes/Main/main.gd" id="1_qtv3y"]
-[ext_resource type="Shader" uid="uid://ybmpgufaffi0" path="res://Scenes/Main/GameOfLife.gdshader" id="2_qtv3y"]
-[ext_resource type="Script" uid="uid://bkjv2wqjo8tcj" path="res://Scenes/Main/fps.gd" id="3_cmk6n"]
+[ext_resource type="Script" uid="uid://xritbcmoqrkn" path="res://Scenes/Main/game_container.gd" id="1_i3fi7"]
+[ext_resource type="PackedScene" uid="uid://6xgj7i36va2n" path="res://Scenes/Ui/ui.tscn" id="1_o8wgc"]
+[ext_resource type="Script" uid="uid://bkjv2wqjo8tcj" path="res://Scripts/fps.gd" id="3_cmk6n"]
+[ext_resource type="PackedScene" uid="uid://dw8ni7h2i0gu4" path="res://Scenes/GameOfLife/GameOfLife.tscn" id="3_i3fi7"]
+[ext_resource type="PackedScene" uid="uid://205q2012ri81" path="res://Scenes/CursorShape/CursorShape.tscn" id="3_o8wgc"]
+[ext_resource type="PackedScene" uid="uid://dw7akn75ylfok" path="res://Scenes/Selector/Selector.tscn" id="5_w20t6"]
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_qtv3y"]
-viewport_path = NodePath("SubViewportA")
+[node name="Main" type="Node2D"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cmk6n"]
-shader = ExtResource("2_qtv3y")
-shader_parameter/state_tex = SubResource("ViewportTexture_qtv3y")
-shader_parameter/paused = true
-shader_parameter/brush_uv = Vector2(-1, -1)
-shader_parameter/brush_down = false
-shader_parameter/erase = false
-shader_parameter/grid = 500
-shader_parameter/brush_side = 1
-shader_parameter/randomize = false
-shader_parameter/rand_seed = 0.0
-shader_parameter/step = false
-shader_parameter/shape_size = Vector2i(0, 0)
-shader_parameter/shape_use = false
+[node name="UI" parent="." node_paths=PackedStringArray("selector", "game_of_life") instance=ExtResource("1_o8wgc")]
+selector = NodePath("../GameContainer/Selector")
+game_of_life = NodePath("../GameContainer/GameOfLife")
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_cmk6n"]
-viewport_path = NodePath("SubViewportB")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_i3fi7"]
-shader = ExtResource("2_qtv3y")
-shader_parameter/state_tex = SubResource("ViewportTexture_cmk6n")
-shader_parameter/paused = true
-shader_parameter/brush_uv = Vector2(-1, -1)
-shader_parameter/brush_down = false
-shader_parameter/erase = false
-shader_parameter/grid = 500
-shader_parameter/brush_side = 1
-shader_parameter/randomize = false
-shader_parameter/rand_seed = 0.0
-shader_parameter/step = false
-shader_parameter/shape_size = Vector2i(0, 0)
-shader_parameter/shape_use = false
-
-[node name="Main" type="Node2D" node_paths=PackedStringArray("vp_a", "vp_b", "rect_a", "rect_b", "display")]
-script = ExtResource("1_qtv3y")
-gens_per_second = 60.0
-vp_a = NodePath("SubViewportA")
-vp_b = NodePath("SubViewportB")
-rect_a = NodePath("SubViewportA/ColorRectA")
-rect_b = NodePath("SubViewportB/ColorRectB")
-display = NodePath("TextureRect")
-grid_size = 5000
-zoom_min = 0.01
+[node name="GameContainer" type="Node2D" parent="."]
+script = ExtResource("1_i3fi7")
 zoom_max = 10.0
-zoom_step = 1.0
 
-[node name="SubViewportA" type="SubViewport" parent="."]
-render_target_clear_mode = 1
-render_target_update_mode = 4
+[node name="GameOfLife" parent="GameContainer" instance=ExtResource("3_i3fi7")]
+gens_per_second = 120.0
+brush_follow_mouse = null
+grid_size = 500
 
-[node name="ColorRectA" type="ColorRect" parent="SubViewportA"]
-material = SubResource("ShaderMaterial_cmk6n")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="CursorShape" parent="GameContainer" node_paths=PackedStringArray("game_of_life") instance=ExtResource("3_o8wgc")]
+game_of_life = NodePath("../GameOfLife")
+color = Color(1, 1, 1, 0.7)
+line_width = 0.5
 
-[node name="SubViewportB" type="SubViewport" parent="."]
-render_target_clear_mode = 1
-render_target_update_mode = 4
-
-[node name="ColorRectB" type="ColorRect" parent="SubViewportB"]
-material = SubResource("ShaderMaterial_i3fi7")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="TextureRect" type="TextureRect" parent="."]
-texture_filter = 1
-offset_right = 512.0
-offset_bottom = 512.0
-texture = SubResource("ViewportTexture_cmk6n")
+[node name="Selector" parent="GameContainer" node_paths=PackedStringArray("_game_of_life") instance=ExtResource("5_w20t6")]
+line_width = 0.5
+_game_of_life = NodePath("../GameOfLife")
 
 [node name="FPS" type="Label" parent="."]
 offset_right = 40.0

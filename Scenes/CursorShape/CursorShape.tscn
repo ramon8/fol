@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://205q2012ri81"]
+
+[ext_resource type="Script" uid="uid://cnl0fe8juy7hh" path="res://Scenes/CursorShape/cursor_shape.gd" id="1_dt7pu"]
+
+[node name="CursorShape" type="Node2D"]
+script = ExtResource("1_dt7pu")
