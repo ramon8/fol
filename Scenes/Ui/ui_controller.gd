@@ -63,6 +63,7 @@ func _ready() -> void:
 		var v = clamp(int(round(game_of_life.gens_per_second)), 1, SPEED_MAX)
 		speed_slider.value = v
 		_update_speed_label(v)
+	set_process_input(true)
 	set_process_unhandled_input(true)
 	# ensure selector starts hidden
 	if selector:
@@ -91,6 +92,25 @@ func _load_patterns_from_disk() -> void:
 		if typeof(entry) == TYPE_DICTIONARY and entry.has("matrix"):
 			saved_patterns.append(entry["matrix"])
 
+func _input(event: InputEvent) -> void:
+	# Intercept Ctrl+C early so it doesn't propagate (prevents GameOfLife from clearing the board)
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kev := event as InputEventKey
+		if kev.keycode == KEY_C and kev.ctrl_pressed:
+			if selection_active or selection_finished:
+				_copy_selection_to_brush()
+				# End selection mode after copying and re-enable painting
+				selecting = false
+				selection_active = false
+				selection_finished = false
+				if game_of_life:
+					game_of_life.brush_enabled = true
+				if selector:
+					selector.remove_rect()
+				_update_menu()
+				get_viewport().set_input_as_handled() # stop further handling
+				return
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Prevent GameOfLife from reacting to UI mouse interactions
 	if right_menu.visible:
@@ -101,7 +121,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				# don't return; still allow our own handlers below if needed
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			right_menu.visible = !right_menu.visible
+			# ESC: first remove active pattern from mouse; if none, close the menu if open
+			if game_of_life and game_of_life.has_brush_shape():
+				_on_stop_use_pressed()
+				get_viewport().set_input_as_handled()
+				return
+			elif right_menu.visible:
+				right_menu.visible = false
+				get_viewport().set_input_as_handled()
+				return
 		elif event.keycode == KEY_R and right_menu.visible:
 			# When menu is open, R rotates active pattern instead of randomizing the board
 			_rotate_active_pattern_90()
@@ -123,6 +151,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_selection_to_mouse()
 
 func _on_add_pressed() -> void:
+	# If a pattern is currently active on the mouse, clear it when starting a new selection
+	if game_of_life and game_of_life.has_brush_shape():
+		game_of_life.clear_brush_shape()
 	selecting = true
 	selection_active = false
 	selection_finished = false
@@ -131,6 +162,31 @@ func _on_add_pressed() -> void:
 	game_of_life.brush_enabled = false
 	selector.remove_rect()
 	_update_menu()
+
+func _copy_selection_to_brush() -> void:
+	# Determine selection bounds: if dragging, use current mouse as end
+	var a: Vector2i = sel_start_cell
+	var b: Vector2i = sel_end_cell
+	if selection_active:
+		var mc = _mouse_cell()
+		if mc.x >= 0:
+			b = mc
+	# Build matrix
+	var mat = _extract_selection_matrix(a, b)
+	if mat.size() == 0:
+		return
+	# Convert to image (white opaque for 1, black opaque for 0 since shader uses R; transparency not needed here)
+	var h: int = mat.size()
+	var w: int = mat[0].size()
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	for y in range(h):
+		for x in range(w):
+			var v = mat[y][x]
+			img.set_pixel(x, y, Color(1,1,1,1) if v == 1 else Color(0,0,0,1))
+	# Apply as brush shape
+	if game_of_life:
+		game_of_life.set_brush_shape_from_image(img)
+	# Keep selection and canvas unchanged (copy, not cut); do not re-enable painting or close selection
 
 func _on_save_pressed() -> void:
 	# allow saving after selection finished

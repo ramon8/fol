@@ -19,7 +19,6 @@ zoom_max = 10.0
 
 [node name="GameOfLife" parent="GameContainer" instance=ExtResource("3_i3fi7")]
 gens_per_second = 120.0
-brush_follow_mouse = null
 grid_size = 500
 
 [node name="CursorShape" parent="GameContainer" node_paths=PackedStringArray("game_of_life") instance=ExtResource("3_o8wgc")]
